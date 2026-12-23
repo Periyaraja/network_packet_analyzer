@@ -117,14 +117,20 @@ def check_npcap() -> DependencyResult:
             status=Status.WARNING,
             message="Npcap is Windows-only. On Linux, use libpcap.",
         )
+    import os
+    system_root = os.environ.get("SystemRoot", r"C:\Windows")
+    npcap_dir = os.path.join(system_root, "System32", "Npcap")
+    wpcap_dll = os.path.join(npcap_dir, "wpcap.dll")
+    if os.path.exists(wpcap_dll):
+        return DependencyResult(name="Npcap", status=Status.OK, path=wpcap_dll)
     path = shutil.which("npcap")
     if path:
         return DependencyResult(name="Npcap", status=Status.OK, path=path)
     return DependencyResult(
         name="Npcap",
         status=Status.WARNING,
-        message="Npcap not found in PATH (may still be installed).\n"
-        "Download from https://npcap.com/ if capturing on Windows.",
+        message="Npcap DLL (System32\\Npcap\\wpcap.dll) not detected.\n"
+        "Download from https://npcap.com/ if capturing live traffic on Windows.",
     )
 
 
@@ -146,17 +152,21 @@ def check_libpcap() -> DependencyResult:
 
 
 def check_package(import_name: str, display_name: str, required: bool = True) -> DependencyResult:
+    from importlib import metadata as importlib_metadata
+
     try:
         mod = importlib.import_module(import_name)
         version = getattr(mod, "__version__", None)
         if not version:
-            for attr in ("VERSION", "version"):
-                val = getattr(mod, attr, None)
-                if val:
-                    version = str(val) if not isinstance(val, str) else val
-                    break
-        status = Status.OK if required else Status.WARNING
-        return DependencyResult(name=display_name, status=status, version=version)
+            dist_name = import_name.split(".", 1)[0].replace("_", "-")
+            try:
+                version = importlib_metadata.version(dist_name)
+            except importlib_metadata.PackageNotFoundError:
+                version = None
+        if not version and import_name == "sqlite3":
+            import sqlite3
+            version = sqlite3.sqlite_version
+        return DependencyResult(name=display_name, status=Status.OK, version=version)
     except ImportError:
         status = Status.MISSING if required else Status.WARNING
         msg = f"pip install {import_name}" if required else f"Optional: pip install {import_name}"
@@ -232,10 +242,85 @@ def check_api_keys():
 
 def check_optional_tools() -> list[DependencyResult]:
     tools = [
-        ("tcpdump", "tcpdump"),
-        ("nmap", "Nmap"),
+        ("tcpdump", "Optional passive capture tool (install via OS package manager)."),
+        ("nmap", "Optional external tool (not used by npa; npa remains strictly passive)."),
     ]
-    return [check_executable(name, display) for name, display in tools]
+    results = []
+    for name, hint in tools:
+        res = check_executable(name, hint)
+        if res.status == Status.MISSING:
+            res.status = Status.WARNING
+        results.append(res)
+    return results
+
+
+def check_terminal_packages() -> list[DependencyResult]:
+    """Check optional terminal-first UI packages used by `npa` CLI and TUI."""
+    pkgs = [
+        ("rich", "Rich", False),
+        ("textual", "Textual", False),
+        ("pytest", "pytest", False),
+    ]
+    return [check_package(n, d, r) for n, d, r in pkgs]
+
+
+def build_npa_doctor_report() -> DependencyReport:
+    """Build a dependency report tailored to the terminal-first `npa` workbench."""
+    report = DependencyReport()
+    report.add(check_python())
+    tshark_res = check_tshark()
+    if tshark_res.status == Status.MISSING:
+        if platform.system() == "Linux":
+            tshark_res.message += "\nFedora: sudo dnf install wireshark-cli | Debian/Ubuntu: sudo apt install tshark"
+        elif platform.system() == "Windows":
+            tshark_res.message += "\nWindows: install Wireshark with TShark and add it to PATH."
+        tshark_res.message += (
+            "\nNote: Without TShark, npa falls back to its limited stdlib PCAP reader "
+            "(Eth/IPv4/IPv6/TCP/UDP/ICMP/DNS only) when --backend basic or auto fallback is used."
+        )
+    report.add(tshark_res)
+    dumpcap_res = check_dumpcap()
+    if dumpcap_res.status == Status.MISSING:
+        # Check whether dumpcap exists with restricted permissions (e.g. root:wireshark 0750)
+        import os
+        from pathlib import Path
+        restricted = next((p for p in (Path("/usr/bin/dumpcap"), Path("/usr/sbin/dumpcap")) if p.exists() and not os.access(p, os.X_OK)), None)
+        if restricted is not None:
+            from src.capture.interfaces import user_in_wireshark_group
+            user, in_group_file = user_in_wireshark_group()
+            dumpcap_res.status = Status.WARNING
+            dumpcap_res.path = str(restricted)
+            if in_group_file:
+                dumpcap_res.message = (
+                    f"User '{user}' IS in 'wireshark' group, but this shell session hasn't reloaded groups yet. "
+                    "Run: newgrp wireshark && source .venv/bin/activate && npa tui  (or log out and back in)."
+                )
+            else:
+                dumpcap_res.message = (
+                    f"Exists at {restricted} but current user lacks execute permission (not in 'wireshark' group). "
+                    "Fix for live capture: sudo usermod -aG wireshark $USER  (then log out/in or run: newgrp wireshark)."
+                )
+        else:
+            dumpcap_res.status = Status.WARNING
+    report.add(dumpcap_res)
+    capinfos_res = check_executable(
+        "capinfos",
+        "Optional Wireshark metadata helper (included with wireshark-cli).",
+    )
+    if capinfos_res.status == Status.MISSING:
+        capinfos_res.status = Status.WARNING
+    report.add(capinfos_res)
+
+    if platform.system() == "Windows":
+        report.add(check_npcap())
+    else:
+        report.add(check_libpcap())
+
+    report.results.extend(check_terminal_packages())
+    report.add(check_package("pyshark", "PyShark (optional backend)", False))
+    report.add(check_package("sqlite3", "SQLite3 (stdlib)", True))
+    report.results.extend(check_optional_tools())
+    return report
 
 
 def all_dependency_check() -> bool:

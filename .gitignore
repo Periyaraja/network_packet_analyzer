@@ -1,13 +1,18 @@
-cat << 'EOF' > .gitignore
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
 
 .env
+*.db
+*.sqlite
+*.sqlite3
 
 data/uploads/*
 data/reports/*
-
 !data/uploads/.gitkeep
 !data/reports/.gitkeep
-EOF

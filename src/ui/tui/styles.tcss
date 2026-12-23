@@ -1,0 +1,352 @@
+/* htop-inspired dark monospace cybersecurity terminal stylesheet */
+
+Screen {
+    background: #0b0e14;
+    color: #d0d7de;
+}
+
+Screen.nocolor {
+    background: transparent;
+    color: auto;
+}
+
+/* Header block: top title + 3 htop meter rows + 1-line workspace strip (no dock overlap) */
+#header-block {
+    height: 5;
+    width: 100%;
+    background: #0b0e14;
+}
+
+#top-bar {
+    height: 1;
+    background: #141a24;
+    color: #e6edf3;
+    padding: 0 1;
+    text-style: bold;
+}
+
+#meters-box {
+    height: 3;
+    background: #0b0e14;
+    color: #c9d1d9;
+    padding: 0 0;
+}
+
+.meter-line {
+    height: 1;
+    width: 100%;
+    background: #0b0e14;
+}
+
+#nav-bar {
+    height: 1;
+    background: #141a24;
+    color: #8b949e;
+    padding: 0 0;
+}
+
+.nav-item {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+    color: #8b949e;
+}
+
+.nav-item.active {
+    background: #22c55e;
+    color: #0b0e14;
+    text-style: bold;
+}
+
+/* Full-bleed dense content area */
+#workspace-host {
+    height: 1fr;
+    padding: 0 0;
+    background: #0b0e14;
+    overflow-y: auto;
+}
+
+/* Footer block: status bar + interactive :command line + htop F-key bar (no dock overlap) */
+#footer-block {
+    height: 3;
+    width: 100%;
+    background: #0b0e14;
+}
+
+#status-bar {
+    height: 1;
+    background: #141a24;
+    color: #93c5fd;
+    padding: 0 1;
+}
+
+#cmd-row {
+    height: 1;
+    background: #0b0e14;
+}
+
+#cmd-prompt-lbl {
+    width: 2;
+    height: 1;
+    background: #0b0e14;
+    color: #4ade80;
+    text-style: bold;
+}
+
+#cmd-input {
+    width: 1fr;
+    height: 1;
+    border: none;
+    background: #0b0e14;
+    color: #e6edf3;
+    padding: 0;
+}
+
+#cmd-input:focus {
+    border: none;
+    background: #111827;
+}
+
+#fkey-bar {
+    height: 1;
+    background: #141a24;
+    color: #0b0e14;
+}
+
+.fkey-btn {
+    width: 1fr;
+    min-width: 0;
+    height: 1;
+    padding: 0 0;
+    border: none;
+    background: #141a24;
+    color: #c9d1d9;
+    text-align: center;
+}
+
+.fkey-btn:hover {
+    background: #22c55e;
+    color: #0b0e14;
+}
+
+/* Reverse-video htop-style section strip */
+.section-title {
+    background: #163024;
+    color: #4ade80;
+    text-style: bold;
+    height: 1;
+    padding: 0 1;
+    margin: 0;
+}
+
+.sub-bar {
+    height: 1;
+    background: #10161e;
+    color: #8b949e;
+    padding: 0 1;
+}
+
+.err-bar {
+    height: auto;
+    max-height: 3;
+    background: #3b1219;
+    color: #fca5a5;
+    padding: 0 1;
+}
+
+.ok-bar {
+    height: 1;
+    background: #0f291e;
+    color: #4ade80;
+    padding: 0 1;
+}
+
+.panel-box {
+    border: none;
+    background: #0b0e14;
+    padding: 0 1;
+    margin: 0;
+}
+
+/* Compact 1-line inline toolbar (no bloated 3-line bordered inputs or neon buttons) */
+.toolbar {
+    height: 1;
+    width: 100%;
+    margin: 0;
+    padding: 0 1;
+    background: #10161e;
+    align-vertical: middle;
+}
+
+.toolbar Static {
+    width: auto;
+    height: 1;
+    padding: 0 1 0 0;
+}
+
+#live-iface {
+    width: 18;
+    min-width: 10;
+}
+
+.toolbar Input {
+    width: 1fr;
+    min-width: 8;
+    height: 1;
+    border: none;
+    background: #141a24;
+    color: #e6edf3;
+    margin-right: 1;
+    padding: 0 1;
+}
+
+.toolbar Input:focus {
+    background: #1f2937;
+}
+
+.toolbar Select {
+    width: 16;
+    min-width: 10;
+    height: 1;
+    border: none;
+    margin-right: 1;
+}
+
+.toolbar Select > SelectCurrent {
+    height: 1;
+    border: none;
+    background: #141a24;
+    color: #e6edf3;
+    padding: 0 1;
+}
+
+.toolbar Button {
+    width: auto;
+    height: 1;
+    min-width: 0;
+    border: none;
+    background: #1f2937;
+    color: #e6edf3;
+    margin-right: 1;
+    padding: 0 1;
+}
+
+.toolbar Button:hover {
+    background: #22c55e;
+    color: #0b0e14;
+}
+
+.toolbar Button.-success {
+    background: #166534;
+    color: #dcfce7;
+}
+
+.toolbar Button.-error {
+    background: #7f1d1d;
+    color: #fee2e2;
+}
+
+/* Dense htop DataTable with reverse-video header bar */
+DataTable {
+    height: 1fr;
+    min-height: 4;
+    background: #0b0e14;
+    color: #d0d7de;
+}
+
+DataTable > .datatable--header {
+    background: #1f3b2e;
+    color: #4ade80;
+    text-style: bold;
+}
+
+Screen.nocolor DataTable > .datatable--header {
+    background: transparent;
+    text-style: bold reverse;
+}
+
+DataTable > .datatable--cursor {
+    background: #1d4ed8;
+    color: #f8fafc;
+    text-style: bold;
+}
+
+.detail-pane {
+    height: auto;
+    max-height: 7;
+    background: #10161e;
+    color: #c9d1d9;
+    padding: 0 1;
+    border-top: solid #1f2937;
+    overflow-y: auto;
+}
+
+.compact DataTable {
+    min-height: 3;
+}
+
+.muted-text {
+    color: #8b949e;
+    padding: 0 1;
+}
+
+/* Home workspace tables get bounded height so they stack crisply like htop panes */
+#home-scroll DataTable {
+    height: auto;
+    max-height: 8;
+}
+
+/* Modals */
+ModalScreen {
+    align: center middle;
+    background: rgba(0, 0, 0, 0.72);
+}
+
+#modal-card {
+    width: 82%;
+    max-width: 100;
+    height: auto;
+    max-height: 85%;
+    border: solid #4ade80;
+    background: #0f141c;
+    padding: 1 2;
+    overflow-y: auto;
+}
+
+#modal-title {
+    color: #4ade80;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#modal-actions {
+    height: 1;
+    margin-top: 1;
+    align-horizontal: right;
+}
+
+#modal-actions Button {
+    height: 1;
+    border: none;
+    background: #1f2937;
+    color: #e6edf3;
+    margin-left: 1;
+    padding: 0 2;
+}
+
+#modal-actions Button:hover {
+    background: #22c55e;
+    color: #0b0e14;
+}
+
+#note-editor {
+    height: 8;
+    margin-top: 1;
+    background: #0b0e14;
+}
+
+#palette-list {
+    height: 14;
+    margin-top: 1;
+    background: #0b0e14;
+}

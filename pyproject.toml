@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "network-packet-analyzer"
+version = "0.5.0"
+description = "Evidence-first Network Behaviour Casebook and terminal-first network investigation workbench"
+readme = "Readme.md"
+authors = [{ name = "Periyaraja P.M." }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+cli = ["rich>=13.7.0"]
+tui = ["rich>=13.7.0", "textual>=0.80.0"]
+pyshark = ["pyshark>=0.6"]
+dev = ["pytest>=8.0.0", "rich>=13.7.0", "textual>=0.80.0"]
+
+[project.scripts]
+npa = "src.ui.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
